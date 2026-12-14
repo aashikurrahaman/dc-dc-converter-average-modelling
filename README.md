@@ -12,7 +12,7 @@ My bachelor's thesis looked at how power converters can be described by their eq
 | **Software** | MATLAB/Simulink R2019a with Simscape Electrical (Specialized Power Systems library) |
 | **Files** | 9 Simulink models, in [`models/`](models/) |
 
-## Main results
+## Summary
 
 Each DC-DC converter exists twice, as a circuit and as its state equations, driven by the same switching signal. The error is the root mean square error (RMSE) between the output and its target, measured after the start-up transient.
 
@@ -22,7 +22,7 @@ Each DC-DC converter exists twice, as a circuit and as its state equations, driv
 4. DC to AC: a square-wave H-bridge (230 V, 50 Hz) and a three-phase sine-triangle PWM inverter (100 V DC link).
 5. AC to DC: a single-phase diode bridge rectifier (230 V, 60 Hz). Its RMSE falls from 26.6 V to 11.3 V as the output capacitor grows from 50 to 200 µF.
 
-## The method
+## Modeling, Simulation and Control of Power Converters
 
 A switched converter has two states: the switch is on (S = 1) or off (S = 0). In each state the circuit is linear, so the inductor current $i_L$ and the capacitor voltage $v_o$ follow simple equations. Writing both states in one expression, with S as a variable, gives a model that Simulink can integrate directly, without any circuit blocks [1, 2]:
 
@@ -44,7 +44,7 @@ A switched converter has two states: the switch is on (S = 1) or off (S = 0). In
 
 Each model is then closed with a controller that compares $v_o$ with its target and sets the switching signal S. I judged each result by the RMSE between $v_o$ and its target, computed from the time the output had settled, so that the start-up transient does not count.
 
-## DC-DC converters
+## Modeling and Simulation of DC-DC Converters
 
 | | Buck | Boost | Buck-boost |
 |---|---|---|---|
@@ -58,7 +58,7 @@ Each model is then closed with a controller that compares $v_o$ with its target 
 
 The circuit models use the library's MOSFET (0.1 Ω on-resistance) and diode (0.8 V forward voltage); the equation models are ideal.
 
-### Buck
+### Buck Converter
 
 ![Buck converter controller](images/buck_control.png)
 
@@ -68,7 +68,7 @@ The circuit models use the library's MOSFET (0.1 Ω on-resistance) and diode (0.
 
 *Buck output voltage: an overshoot to about 38 V at start-up, then a ripple around 24 V. RMSE from steady state: 0.33 V.*
 
-### Boost
+### Boost Converter
 
 | Circuit model | Equation model |
 |:---:|:---:|
@@ -77,7 +77,7 @@ The circuit models use the library's MOSFET (0.1 Ω on-resistance) and diode (0.
 
 The two models reach the same output but not the same way. The circuit model is slower and better damped; the equation model is faster but overshoots. A likely reason is that the circuit includes losses that the equations leave out, such as the MOSFET's on-resistance and the diode's forward voltage.
 
-### Buck-boost
+### Buck-Boost Converter
 
 ![Buck-boost converter controller](images/buck_boost_control.png)
 
@@ -90,7 +90,7 @@ The two models reach the same output but not the same way. The circuit model is 
 
 Both models hold the output near 24 V. The ripple follows the 100 Hz sawtooth, so a faster sawtooth would reduce it.
 
-## Inverters (DC to AC)
+## Modeling and Simulation of Inverter
 
 **Single-phase H-bridge.** Four MOSFETs connect a 230 V DC source to a load (500 W at 230 V) with alternating polarity, switched by a 50 Hz pulse generator with no feedback. With S = 1 the load sees $+v_s$, with S = 0 it sees $-v_s$, so the equation model is a single line:
 
@@ -119,7 +119,7 @@ which matches the simulation.
 
 The thesis reports an RMSE of 0.072 V against an ideal sine.
 
-## Rectifier (AC to DC)
+## Modeling and Simulation of Rectifier
 
 ![Diode bridge rectifier](images/rectifier_circuit.png)
 
@@ -137,7 +137,7 @@ The capacitor sets the ripple, so I repeated the simulation for four values and 
 
 The error falls steadily as the capacitor grows, but more and more slowly: doubling C from 100 to 200 µF removes a third of it.
 
-## Limitations
+## Discussion
 
 The points below are not in the thesis; they come from reading the saved models again in 2026.
 
@@ -147,7 +147,7 @@ The points below are not in the thesis; they come from reading the saved models 
 4. **The boost controller.** The thesis's control figure for the boost repeats the buck's two-loop controller, but the saved boost model uses the single PI loop and sawtooth of the buck-boost.
 5. **The three-phase error needs a re-run.** The plotted phase voltages peak at about 30 V, so the 0.072 V figure cannot be the distance from a sine of 100 V amplitude; the saved files do not record which reference it was computed against.
 
-## The nine models
+## Files
 
 | File | What it is |
 |---|---|
