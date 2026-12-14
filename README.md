@@ -12,12 +12,15 @@ My bachelor's thesis looked at how power converters can be described by their eq
 | **Software** | MATLAB/Simulink R2019a with Simscape Electrical (Specialized Power Systems library) |
 | **Files** | 9 Simulink models, in [`models/`](models/) |
 
-## In short
+## Main results
 
-- **Three DC-DC converters, each in two forms.** A buck converter steps 48 V down to 24 V, a boost converter steps 24 V up to 48 V, and a buck-boost converter takes 48 V to 24 V. Each exists as a circuit model and as a model built only from its state equations, driven by the same switching signal.
-- **Closed-loop control.** The buck uses two PI loops (voltage, then inductor current) and a 1 kHz PWM generator; the boost and buck-boost use one PI loop compared with a 100 Hz sawtooth.
-- **Error measured as RMSE.** After the start-up transient, the root mean square error between the output and its target was 0.33 V for the buck, 1.22 V (circuit) and 0.33 V (equations) for the boost, and 1.28 V and 0.39 V for the buck-boost.
-- **Inverters and a rectifier.** A square-wave H-bridge (230 V, 50 Hz), a three-phase sine-triangle PWM inverter (100 V DC link) and a single-phase diode bridge rectifier (230 V, 60 Hz), whose error falls from 26.6 V to 11.3 V as the output capacitor grows from 50 to 200 µF.
+Each DC-DC converter exists twice, as a circuit and as its state equations, driven by the same switching signal. The error is the root mean square error (RMSE) between the output and its target, measured after the start-up transient.
+
+1. Buck, 48 V to 24 V: two PI loops (voltage, then inductor current) and a 1 kHz PWM generator. RMSE 0.33 V.
+2. Boost, 24 V to 48 V: one PI loop compared with a 100 Hz sawtooth. RMSE 1.22 V for the circuit model, 0.33 V for the equation model.
+3. Buck-boost, 48 V to 24 V: the same single-loop control. RMSE 1.28 V and 0.39 V.
+4. DC to AC: a square-wave H-bridge (230 V, 50 Hz) and a three-phase sine-triangle PWM inverter (100 V DC link).
+5. AC to DC: a single-phase diode bridge rectifier (230 V, 60 Hz). Its RMSE falls from 26.6 V to 11.3 V as the output capacitor grows from 50 to 200 µF.
 
 ## The method
 
@@ -134,9 +137,9 @@ The capacitor sets the ripple, so I repeated the simulation for four values and 
 
 The error falls steadily as the capacitor grows, but more and more slowly: doubling C from 100 to 200 µF removes a third of it.
 
-## Looking back
+## Limitations
 
-These notes are my later re-reading of the thesis models, not part of the thesis.
+The points below are not in the thesis; they come from reading the saved models again in 2026.
 
 1. **The equation models still switch.** They are driven by the same PWM signal S as the circuits, so they reproduce the ripple; they are switched state-space models. A true averaged model replaces S by the duty ratio d, a smooth value between 0 and 1, which removes the ripple and gives a model that can be linearised for controller design [3]. With S replaced by d, the equations above give the ideal duty ratios in the first table directly.
 2. **The component values are for illustration.** Inductors of 0.5 H, capacitors of 100 mF (and 5 F in the inverter filter) and switching at 100 Hz to 1 kHz made the waveforms easy to see in Simulink, but practical converters of this size switch at tens or hundreds of kilohertz, with inductors in microhenries and capacitors in microfarads.
@@ -144,7 +147,7 @@ These notes are my later re-reading of the thesis models, not part of the thesis
 4. **The boost controller.** The thesis's control figure for the boost repeats the buck's two-loop controller, but the saved boost model uses the single PI loop and sawtooth of the buck-boost.
 5. **The three-phase error needs a re-run.** The plotted phase voltages peak at about 30 V, so the 0.072 V figure cannot be the distance from a sine of 100 V amplitude; the saved files do not record which reference it was computed against.
 
-## Files
+## The nine models
 
 | File | What it is |
 |---|---|
