@@ -426,7 +426,7 @@ Solving for $v_o$,
 
 $$v_o = -v_s\left(\frac{D}{1-D}\right)$$
 
-It shows that the output voltage has opposite polarity from the source voltage. Output voltage magnitude of the buck-boost converter can be less than that of the source or greater than the source, depending on the duty ratio of the witch. If D = 0.5, the output voltage is larger than the input; and if D = 0.5, the output is smaller than the input. Therefore, this circuit combines the capabilities of the buck and boost converters. Polarity reversal on the output may be a disadvantage in some applications, however.
+It shows that the output voltage has opposite polarity from the source voltage. Output voltage magnitude of the buck-boost converter can be less than that of the source or greater than the source, depending on the duty ratio of the witch. If D > 0.5, the output voltage is larger than the input; and if D < 0.5, the output is smaller than the input. Therefore, this circuit combines the capabilities of the buck and boost converters. Polarity reversal on the output may be a disadvantage in some applications, however.
 
 #### 2.8.3. Mathematical Model and Control Algorithm
 
